@@ -1,0 +1,7 @@
+BGP summary information for VRF default, address family IPv4 Unicast
+BGP router identifier 192.0.2.130, local AS number 65020
+BGP table version is 2210, IPv4 Unicast config peers 2, capable peers 2
+
+Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+192.0.2.129     4 65010   88131   88120     2210    0    0    6w2d 1001
+192.0.2.133     4 65010   80122   80110     2210    0    0   12w1d 1001

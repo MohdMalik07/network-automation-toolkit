@@ -1,0 +1,17 @@
+Cisco IOS XE Software, Version 17.12.04
+Cisco IOS Software [Dublin], c8000be Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.12.4, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+ROM: 17.3(1r)
+
+edge-rtr-01 uptime is 41 weeks, 2 days, 5 hours, 10 minutes
+Uptime for this control processor is 41 weeks, 2 days, 5 hours, 12 minutes
+System returned to ROM by Reload Command
+System image file is "bootflash:c8000be-universalk9.17.12.04.SPA.bin"
+
+cisco C8300-1N1S-4T2X (1RU) processor with 3755189K/6147K bytes of memory.
+Processor board ID LAB2601A001
+Router operating mode: Autonomous
+4 Gigabit Ethernet interfaces
+2 Ten Gigabit Ethernet interfaces
+
+Configuration register is 0x2102

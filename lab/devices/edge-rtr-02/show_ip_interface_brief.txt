@@ -1,0 +1,5 @@
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0/0   198.51.100.6    YES NVRAM  up                    up
+GigabitEthernet0/0/1   192.0.2.133     YES NVRAM  up                    up
+GigabitEthernet0/0/2   unassigned      YES unset  down                  down
+Loopback0              192.0.2.2       YES NVRAM  up                    up

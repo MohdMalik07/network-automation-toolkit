@@ -1,0 +1,43 @@
+---
+# Enforce the NTP / syslog / SSH management baseline on Cisco devices.
+# Safe by default: runs in check mode and only shows the diff.
+#   Dry run : ansible-playbook playbooks/baseline.yml --diff
+#   Apply   : ansible-playbook playbooks/baseline.yml --diff -e apply=true   (inside an approved change window)
+- name: Management-plane baseline (Cisco IOS-XE)
+  hosts: ios
+  gather_facts: false
+  check_mode: "{{ not (apply | default(false) | bool) }}"
+
+  tasks:
+    - name: NTP servers and remote syslog
+      cisco.ios.ios_config:
+        lines: "{{ ['logging host ' ~ syslog_server] + ntp_servers | map('regex_replace', '^(.*)$', 'ntp server \\1 key 1') | list }}"
+        save_when: modified
+
+    - name: SSH-only VTY with management ACL and idle timeout
+      cisco.ios.ios_config:
+        parents: "line vty 0 15"
+        lines:
+          - "access-class {{ mgmt_acl_name }} in"
+          - exec-timeout 10 0
+          - transport input ssh
+        save_when: modified
+
+    - name: Disable HTTP management
+      cisco.ios.ios_config:
+        lines:
+          - no ip http server
+          - no ip http secure-server
+        save_when: modified
+
+- name: Management-plane baseline (Cisco NX-OS)
+  hosts: nxos
+  gather_facts: false
+  check_mode: "{{ not (apply | default(false) | bool) }}"
+
+  tasks:
+    - name: NTP, syslog and no telnet
+      cisco.nxos.nxos_config:
+        lines: "{{ ['no feature telnet', 'logging server ' ~ syslog_server ~ ' 6 use-vrf management']
+                   + ntp_servers | map('regex_replace', '^(.*)$', 'ntp server \\1 use-vrf management key 1') | list }}"
+        save_when: modified

@@ -1,0 +1,55 @@
+Building configuration...
+
+Current configuration : 2911 bytes
+!
+! Last configuration change at 16:40:03 AST Thu Nov 19 2026 by admin
+!
+version 17.9
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname edge-rtr-02
+!
+logging buffered 16000
+!
+aaa new-model
+aaa authentication login default local
+!
+ip http server
+ip http secure-server
+ip domain name lab.example
+!
+username admin privilege 15 password 7 0000LABONLY0000
+!
+interface Loopback0
+ ip address 192.0.2.2 255.255.255.255
+!
+interface GigabitEthernet0/0/0
+ description WAN-ISP-A
+ ip address 198.51.100.6 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ description TO-DC-LEAF-01
+ ip address 192.0.2.133 255.255.255.252
+!
+interface GigabitEthernet0/0/2
+ no ip address
+!
+router bgp 65010
+ bgp router-id 192.0.2.2
+ neighbor 198.51.100.5 remote-as 64500
+ neighbor 192.0.2.134 remote-as 65020
+!
+snmp-server community public RO
+snmp-server community lab-private RW
+!
+line con 0
+line vty 0 4
+ exec-timeout 60 0
+ transport input telnet ssh
+line vty 5 15
+ transport input all
+!
+ntp server 192.0.2.220
+!
+end

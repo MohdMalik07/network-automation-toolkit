@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+# real outputs stay local; only docs/sample-output is published
+/backups/
+/reports/
+/snapshots/
+ansible/backups/

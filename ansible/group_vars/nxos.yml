@@ -1,0 +1,2 @@
+ansible_network_os: cisco.nxos.nxos
+show_config_cmd: show running-config

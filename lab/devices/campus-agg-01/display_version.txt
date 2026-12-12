@@ -1,0 +1,4 @@
+Huawei Versatile Routing Platform Software
+VRP (R) software, Version 5.170 (S6730 V200R022C00SPC500)
+Copyright (C) 2000-2024 HUAWEI TECH Co., Ltd.
+HUAWEI S6730-H24X6C Routing Switch uptime is 120 days, 3 hours, 12 minutes

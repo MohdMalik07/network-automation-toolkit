@@ -1,0 +1,5 @@
+BGP router identifier 192.0.2.2, local AS number 65010
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+192.0.2.134     4        65020   80110   80122     9921    0    0 12w1d          24
+198.51.100.5    4        64500  401871   80119     9921    0    0 12w1d         978

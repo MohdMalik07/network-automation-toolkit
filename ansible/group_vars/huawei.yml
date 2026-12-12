@@ -1,0 +1,2 @@
+ansible_network_os: community.network.ce
+show_config_cmd: display current-configuration

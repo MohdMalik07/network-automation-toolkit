@@ -1,0 +1,235 @@
+{
+  "overall_score": 66,
+  "devices": {
+    "edge-rtr-01": {
+      "score": 100,
+      "checks": [
+        {
+          "rule": "XE-MGMT-01",
+          "severity": "critical",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-MGMT-02",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-MGMT-03",
+          "severity": "medium",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-MGMT-04",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-AAA-01",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-SNMP-01",
+          "severity": "critical",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-LOG-01",
+          "severity": "medium",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-NTP-01",
+          "severity": "medium",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-SVC-01",
+          "severity": "low",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "XE-BAN-01",
+          "severity": "low",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "edge-rtr-02": {
+      "score": 0,
+      "checks": [
+        {
+          "rule": "XE-MGMT-01",
+          "severity": "critical",
+          "passed": false,
+          "detail": "[line vty 0 4] missing: /^\\s+transport input ssh$/; [line vty 5 15] missing: /^\\s+transport input ssh$/"
+        },
+        {
+          "rule": "XE-MGMT-02",
+          "severity": "high",
+          "passed": false,
+          "detail": "[line vty 0 4] missing: /^\\s+access-class \\S+ in/; [line vty 5 15] missing: /^\\s+access-class \\S+ in/"
+        },
+        {
+          "rule": "XE-MGMT-03",
+          "severity": "medium",
+          "passed": false,
+          "detail": "[line con 0] missing: /^\\s+exec-timeout (\\d+)/; [line vty 0 4] value 60 > max 15; [line vty 5 15] missing: /^\\s+exec-timeout (\\d+)/"
+        },
+        {
+          "rule": "XE-MGMT-04",
+          "severity": "high",
+          "passed": false,
+          "detail": "found: 'ip http server'; found: 'ip http secure-server'"
+        },
+        {
+          "rule": "XE-AAA-01",
+          "severity": "high",
+          "passed": false,
+          "detail": "missing: /^aaa authentication login default group \\S+/; missing: /^aaa accounting commands 15 default start-stop group \\S+/"
+        },
+        {
+          "rule": "XE-SNMP-01",
+          "severity": "critical",
+          "passed": false,
+          "detail": "found: 'snmp-server community public RO'; found: 'snmp-server community lab-private RW'"
+        },
+        {
+          "rule": "XE-LOG-01",
+          "severity": "medium",
+          "passed": false,
+          "detail": "missing: /^logging host \\S+/"
+        },
+        {
+          "rule": "XE-NTP-01",
+          "severity": "medium",
+          "passed": false,
+          "detail": "missing: /^ntp authenticate/; missing: /^ntp server \\S+ key \\d+/"
+        },
+        {
+          "rule": "XE-SVC-01",
+          "severity": "low",
+          "passed": false,
+          "detail": "missing: /^service password-encryption/"
+        },
+        {
+          "rule": "XE-BAN-01",
+          "severity": "low",
+          "passed": false,
+          "detail": "missing: /^banner (login|motd) /"
+        }
+      ]
+    },
+    "dc-leaf-01": {
+      "score": 100,
+      "checks": [
+        {
+          "rule": "NX-MGMT-01",
+          "severity": "critical",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "NX-MGMT-02",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "NX-AAA-01",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "NX-LOG-01",
+          "severity": "medium",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "NX-SNMP-01",
+          "severity": "critical",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "campus-agg-01": {
+      "score": 85,
+      "checks": [
+        {
+          "rule": "HW-MGMT-01",
+          "severity": "critical",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "HW-MGMT-02",
+          "severity": "high",
+          "passed": false,
+          "detail": "[user-interface vty 0 4] value 30 > max 15"
+        },
+        {
+          "rule": "HW-AAA-01",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "HW-LOG-01",
+          "severity": "medium",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "HW-SNMP-01",
+          "severity": "critical",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "fw-perim-01": {
+      "score": 57,
+      "checks": [
+        {
+          "rule": "FG-MGMT-01",
+          "severity": "critical",
+          "passed": false,
+          "detail": "[config system interface] found: 'set allowaccess ping http telnet'"
+        },
+        {
+          "rule": "FG-MGMT-02",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "FG-MGMT-03",
+          "severity": "high",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "FG-LOG-01",
+          "severity": "medium",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "errors": {}
+}

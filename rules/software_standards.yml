@@ -1,0 +1,6 @@
+# Approved software per platform (example values for the lab, not a recommendation).
+approved:
+  cisco_xe: ["17.12.04", "17.12.05"]
+  cisco_nxos: ["10.4(3)", "10.4(4)"]
+  huawei: ["V200R022C00SPC500"]
+  fortinet: ["7.4.4", "7.4.5"]

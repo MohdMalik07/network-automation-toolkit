@@ -1,0 +1,270 @@
+# Golden-config baseline: management-plane hardening that every device must meet.
+# Each rule: require / forbid regexes and/or a numeric threshold, optionally scoped
+# to config sections with 'parent'. Evidence and remediation go straight into the report.
+rules:
+  # ------------------------------------------------------------------ Cisco IOS-XE
+  - id: XE-MGMT-01
+    title: VTY lines accept SSH only
+    severity: critical
+    platforms: [cisco_xe]
+    parent: '^line vty'
+    require: ['^\s+transport input ssh$']
+    why: Telnet and 'transport input all' send credentials in clear text.
+    remediation: |
+      line vty 0 15
+       transport input ssh
+
+  - id: XE-MGMT-02
+    title: VTY lines restricted by a management ACL
+    severity: high
+    platforms: [cisco_xe]
+    parent: '^line vty'
+    require: ['^\s+access-class \S+ in']
+    why: Without an access-class anyone who can route to the box can try to log in.
+    remediation: |
+      line vty 0 15
+       access-class MGMT-ONLY in
+
+  - id: XE-MGMT-03
+    title: Idle session timeout is 15 minutes or less
+    severity: medium
+    platforms: [cisco_xe]
+    parent: '^line (vty|con)'
+    threshold: {pattern: '^\s+exec-timeout (\d+)', max: 15}
+    why: Abandoned sessions stay logged in with full privileges.
+    remediation: |
+      line con 0
+       exec-timeout 10 0
+      line vty 0 15
+       exec-timeout 10 0
+
+  - id: XE-MGMT-04
+    title: HTTP/HTTPS management server disabled
+    severity: high
+    platforms: [cisco_xe]
+    forbid: ['^ip http server', '^ip http secure-server']
+    why: The web UI is a common attack surface and is not used for CLI-managed routers.
+    remediation: |
+      no ip http server
+      no ip http secure-server
+
+  - id: XE-AAA-01
+    title: Central AAA with TACACS+ and command accounting
+    severity: high
+    platforms: [cisco_xe]
+    require: ['^aaa authentication login default group \S+', '^aaa accounting commands 15 default start-stop group \S+']
+    why: Per-user login and an audit trail of every privileged command.
+    remediation: |
+      aaa authentication login default group LAB-TACACS local
+      aaa accounting commands 15 default start-stop group LAB-TACACS
+
+  - id: XE-SNMP-01
+    title: No SNMPv1/v2c communities
+    severity: critical
+    platforms: [cisco_xe]
+    forbid: ['^snmp-server community ']
+    why: Community strings are clear text; an RW community allows config changes.
+    remediation: |
+      no snmp-server community <name>
+      snmp-server group LAB-RO v3 priv read LAB-VIEW
+      snmp-server user lab-monitor LAB-RO v3 auth sha <key> priv aes 128 <key>
+
+  - id: XE-LOG-01
+    title: Remote syslog configured
+    severity: medium
+    platforms: [cisco_xe]
+    require: ['^logging host \S+']
+    why: Logs must survive a reload and reach the SIEM.
+    remediation: |
+      logging host 192.0.2.200
+      logging source-interface Loopback0
+
+  - id: XE-NTP-01
+    title: Authenticated NTP
+    severity: medium
+    platforms: [cisco_xe]
+    require: ['^ntp authenticate', '^ntp server \S+ key \d+']
+    why: Correct, trusted time is needed to correlate logs during an incident.
+    remediation: |
+      ntp authenticate
+      ntp authentication-key 1 md5 <key>
+      ntp trusted-key 1
+      ntp server 192.0.2.220 key 1
+
+  - id: XE-SVC-01
+    title: Password encryption service enabled
+    severity: low
+    platforms: [cisco_xe]
+    require: ['^service password-encryption']
+    why: Stops type-0 passwords from appearing in shared configs and backups.
+    remediation: |
+      service password-encryption
+
+  - id: XE-BAN-01
+    title: Login banner present
+    severity: low
+    platforms: [cisco_xe]
+    require: ['^banner (login|motd) ']
+    why: Legal notice required before access in most security policies.
+    remediation: |
+      banner login ^C Authorized access only. Activity is logged. ^C
+
+  # ------------------------------------------------------------------- Cisco NX-OS
+  - id: NX-MGMT-01
+    title: Telnet feature disabled
+    severity: critical
+    platforms: [cisco_nxos]
+    forbid: ['^feature telnet']
+    why: Clear-text management protocol.
+    remediation: |
+      no feature telnet
+
+  - id: NX-MGMT-02
+    title: VTY restricted by ACL with idle timeout
+    severity: high
+    platforms: [cisco_nxos]
+    parent: '^line vty'
+    require: ['^\s+access-class \S+ in']
+    threshold: {pattern: '^\s+exec-timeout (\d+)', max: 15}
+    remediation: |
+      line vty
+        exec-timeout 10
+        access-class MGMT-ONLY in
+
+  - id: NX-AAA-01
+    title: TACACS+ authentication and accounting
+    severity: high
+    platforms: [cisco_nxos]
+    require: ['^feature tacacs\+', '^aaa authentication login default group \S+', '^aaa accounting default group \S+']
+    remediation: |
+      feature tacacs+
+      aaa authentication login default group LAB-TACACS
+      aaa accounting default group LAB-TACACS
+
+  - id: NX-LOG-01
+    title: Remote syslog and authenticated NTP
+    severity: medium
+    platforms: [cisco_nxos]
+    require: ['^logging server \S+', '^ntp authenticate', '^ntp server \S+ .*key \d+']
+    remediation: |
+      logging server 192.0.2.200 6 use-vrf management
+      ntp authenticate
+      ntp server 192.0.2.220 use-vrf management key 1
+
+  - id: NX-SNMP-01
+    title: No SNMPv1/v2c communities
+    severity: critical
+    platforms: [cisco_nxos]
+    forbid: ['^snmp-server community ']
+    remediation: |
+      no snmp-server community <name>
+
+  # -------------------------------------------------------------------- Huawei VRP
+  - id: HW-MGMT-01
+    title: Telnet and HTTP management disabled
+    severity: critical
+    platforms: [huawei]
+    require: ['^undo telnet server enable', '^undo http server enable']
+    forbid: ['^telnet server enable']
+    remediation: |
+      undo telnet server enable
+      undo http server enable
+      undo http secure-server enable
+
+  - id: HW-MGMT-02
+    title: VTY is SSH-only, ACL-protected, AAA-authenticated
+    severity: high
+    platforms: [huawei]
+    parent: '^user-interface vty'
+    require: ['^\s+protocol inbound ssh', '^\s+acl \d+ inbound', '^\s+authentication-mode aaa']
+    threshold: {pattern: '^\s+idle-timeout (\d+)', max: 15}
+    remediation: |
+      user-interface vty 0 4
+       authentication-mode aaa
+       protocol inbound ssh
+       acl 2000 inbound
+       idle-timeout 10 0
+
+  - id: HW-AAA-01
+    title: HWTACACS authentication and command recording
+    severity: high
+    platforms: [huawei]
+    require: ['authentication-mode hwtacacs', '^\s+cmd recording-scheme \S+']
+    remediation: |
+      aaa
+       authentication-scheme LAB-AUTH
+        authentication-mode hwtacacs local
+       cmd recording-scheme LAB-REC
+
+  - id: HW-LOG-01
+    title: Remote syslog and authenticated NTP
+    severity: medium
+    platforms: [huawei]
+    require: ['^info-center loghost \S+', '^ntp-service authentication enable', '^ntp-service unicast-server \S+ authentication-keyid \d+']
+    remediation: |
+      info-center loghost 192.0.2.200
+      ntp-service authentication enable
+      ntp-service unicast-server 192.0.2.220 authentication-keyid 1
+
+  - id: HW-SNMP-01
+    title: SNMPv3 only
+    severity: critical
+    platforms: [huawei]
+    require: ['^snmp-agent sys-info version v3$']
+    forbid: ['^snmp-agent community ']
+    remediation: |
+      snmp-agent sys-info version v3
+      undo snmp-agent community <name>
+
+  # --------------------------------------------------------------- Fortinet FortiOS
+  - id: FG-MGMT-01
+    title: No clear-text admin access on any interface
+    severity: critical
+    platforms: [fortinet]
+    parent: '^config system interface'
+    forbid: ['set allowaccess .*\b(http|telnet)\b']
+    why: HTTP and Telnet expose admin credentials; use HTTPS/SSH on a management interface only.
+    remediation: |
+      config system interface
+          edit "<port>"
+              unselect allowaccess http telnet
+          next
+      end
+
+  - id: FG-MGMT-02
+    title: Admin timeout, lockout and strong crypto
+    severity: high
+    platforms: [fortinet]
+    parent: '^config system global'
+    require: ['set admin-lockout-threshold \d+', 'set strong-crypto enable']
+    threshold: {pattern: 'set admintimeout (\d+)', max: 15}
+    remediation: |
+      config system global
+          set admintimeout 10
+          set admin-lockout-threshold 3
+          set strong-crypto enable
+      end
+
+  - id: FG-MGMT-03
+    title: Admin accounts restricted by trusted hosts
+    severity: high
+    platforms: [fortinet]
+    parent: '^config system admin'
+    require: ['set trusthost1 ']
+    remediation: |
+      config system admin
+          edit "<admin>"
+              set trusthost1 192.0.2.192 255.255.255.192
+          next
+      end
+
+  - id: FG-LOG-01
+    title: Remote syslog and authenticated NTP
+    severity: medium
+    platforms: [fortinet]
+    require: ['^config log syslogd setting', '^\s+set authentication enable']
+    remediation: |
+      config log syslogd setting
+          set status enable
+          set server "192.0.2.200"
+      end

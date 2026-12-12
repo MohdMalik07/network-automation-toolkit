@@ -1,0 +1,13 @@
+# Same fictional lab as inventory/lab.yml (RFC 5737 addresses).
+all:
+  children:
+    ios:
+      hosts:
+        edge-rtr-01: {ansible_host: 192.0.2.11}
+        edge-rtr-02: {ansible_host: 192.0.2.12}
+    nxos:
+      hosts:
+        dc-leaf-01: {ansible_host: 192.0.2.21}
+    huawei:
+      hosts:
+        campus-agg-01: {ansible_host: 192.0.2.31}

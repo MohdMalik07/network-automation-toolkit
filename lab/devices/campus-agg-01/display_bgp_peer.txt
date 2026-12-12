@@ -1,0 +1,7 @@
+
+ BGP local router ID : 192.0.2.3
+ Local AS number : 65030
+ Total number of peers : 1                 Peers in established state : 1
+
+  Peer            V          AS  MsgRcvd  MsgSent  OutQ  Up/Down       State  PrefRcv
+  203.0.113.18    4       65040   210233   210240     0 0120h11m Established      312

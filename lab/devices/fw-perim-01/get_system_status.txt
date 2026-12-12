@@ -1,0 +1,12 @@
+Version: FortiGate-200F v7.4.4,build2662,240514 (GA.M)
+Security Level: 2
+Firmware Signature: certified
+Virus-DB: 92.08922(2026-12-12 07:21)
+Serial-Number: FG200FLAB0000001
+BIOS version: 06000100
+Log hard disk: Available
+Hostname: fw-perim-01
+Operation Mode: NAT
+Current HA mode: standalone
+Branch point: 2662
+System time: Sat Dec 12 21:30:10 2026

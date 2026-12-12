@@ -1,0 +1,9 @@
+ansible_connection: ansible.netcommon.network_cli
+# Credentials come from the environment (or ansible-vault), never from this repo.
+ansible_user: "{{ lookup('ansible.builtin.env', 'NETAUTO_USERNAME') }}"
+ansible_password: "{{ lookup('ansible.builtin.env', 'NETAUTO_PASSWORD') }}"
+
+# Management-plane standard pushed by baseline.yml (lab values).
+ntp_servers: [192.0.2.220, 192.0.2.221]
+syslog_server: 192.0.2.200
+mgmt_acl_name: MGMT-ONLY

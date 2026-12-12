@@ -1,0 +1,81 @@
+!Command: show running-config
+!Running configuration last done at: Tue Dec  1 11:02:47 2026
+!Time: Sat Dec 12 18:30:10 2026
+
+version 10.4(3) Bios:version 05.51
+hostname dc-leaf-01
+feature tacacs+
+feature bgp
+feature interface-vlan
+feature lacp
+feature lldp
+no feature telnet
+
+username admin password 5 $5$LABONLY$notarealhash000000000000000000  role network-admin
+ssh key rsa 2048
+ip domain-name lab.example
+tacacs-server host 192.0.2.210 key 7 "0000LABONLY0000"
+aaa group server tacacs+ LAB-TACACS
+    server 192.0.2.210
+    use-vrf management
+aaa authentication login default group LAB-TACACS
+aaa accounting default group LAB-TACACS
+snmp-server user lab-monitor network-operator auth sha NOTAREALKEY1 priv aes-128 NOTAREALKEY2
+ntp server 192.0.2.220 use-vrf management key 1
+ntp authenticate
+ntp authentication-key 1 md5 LABONLYKEY 7
+ntp trusted-key 1
+logging server 192.0.2.200 6 use-vrf management
+logging timestamp milliseconds
+
+ip access-list MGMT-ONLY
+  10 permit ip 192.0.2.192/26 any
+  20 deny ip any any log
+
+vlan 1,10,20
+vlan 10
+  name APP-A
+vlan 20
+  name APP-B
+
+interface Vlan10
+  no shutdown
+  ip address 192.0.2.65/27
+
+interface Vlan20
+  no shutdown
+  ip address 192.0.2.97/27
+
+interface Ethernet1/1
+  description TO-EDGE-RTR-01
+  no switchport
+  ip address 192.0.2.130/30
+  no shutdown
+
+interface Ethernet1/2
+  description TO-EDGE-RTR-02
+  no switchport
+  ip address 192.0.2.134/30
+  no shutdown
+
+interface Ethernet1/48
+  shutdown
+
+interface mgmt0
+  vrf member management
+  ip address 192.0.2.231/26
+
+line console
+  exec-timeout 10
+line vty
+  exec-timeout 10
+  access-class MGMT-ONLY in
+
+router bgp 65020
+  router-id 192.0.2.130
+  neighbor 192.0.2.129
+    remote-as 65010
+    description EDGE-RTR-01
+  neighbor 192.0.2.133
+    remote-as 65010
+    description EDGE-RTR-02

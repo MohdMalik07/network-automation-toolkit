@@ -1,0 +1,28 @@
+{
+  "bgp": {
+    "192.0.2.130": {
+      "asn": 65020,
+      "prefixes": 24,
+      "state": "Established"
+    },
+    "198.51.100.1": {
+      "asn": 64500,
+      "prefixes": 980,
+      "state": "Established"
+    },
+    "203.0.113.1": {
+      "asn": 64501,
+      "prefixes": 975,
+      "state": "Established"
+    }
+  },
+  "device": "edge-rtr-01",
+  "interfaces": {
+    "GigabitEthernet0/0/0": "up",
+    "GigabitEthernet0/0/1": "up",
+    "GigabitEthernet0/0/2": "up",
+    "GigabitEthernet0/0/3": "admin-down",
+    "Loopback0": "up"
+  },
+  "platform": "cisco_xe"
+}

@@ -1,0 +1,8 @@
+Cisco IOS XE Software, Version 17.09.04a
+Cisco IOS Software [Cupertino], c8000be Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+
+edge-rtr-02 uptime is 2 years, 14 weeks, 3 days, 1 hour, 2 minutes
+System image file is "bootflash:c8000be-universalk9.17.09.04a.SPA.bin"
+
+cisco C8300-1N1S-4T2X (1RU) processor with 3755189K/6147K bytes of memory.
+Processor board ID LAB2601A002

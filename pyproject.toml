@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netauto"
+version = "1.0.0"
+description = "Read-only, multi-vendor network automation: config backup & drift, golden-config compliance, inventory, pre/post change validation"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Mohamed Malik"}]
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+keywords = ["network-automation", "netmiko", "ansible", "cisco", "huawei", "fortinet", "compliance"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Networking",
+  "License :: OSI Approved :: MIT License",
+]
+
+[project.optional-dependencies]
+live = ["netmiko>=4.3"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+netauto = "netauto.cli:main"
+
+[tool.setuptools]
+packages = ["netauto"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,29 @@
+---
+# Read-only: pull the running config from every device into backups/<date>/<host>.cfg.
+# Usage: ansible-playbook playbooks/backup.yml [--limit ios]
+- name: Back up running configurations
+  hosts: all
+  gather_facts: false
+  vars:
+    backup_root: "{{ playbook_dir }}/../backups/{{ lookup('ansible.builtin.pipe', 'date +%Y-%m-%d') }}"
+
+  tasks:
+    - name: Create backup folder  # noqa: run-once[task]
+      ansible.builtin.file:
+        path: "{{ backup_root }}"
+        state: directory
+        mode: "0750"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Read running config
+      ansible.netcommon.cli_command:
+        command: "{{ show_config_cmd }}"
+      register: running
+
+    - name: Save config (secrets masked)
+      ansible.builtin.copy:
+        content: "{{ running.stdout | regex_replace('(?m)^(\\s*(?:enable )?secret \\d+ )\\S+', '\\1<removed>') }}\n"
+        dest: "{{ backup_root }}/{{ inventory_hostname }}.cfg"
+        mode: "0640"
+      delegate_to: localhost

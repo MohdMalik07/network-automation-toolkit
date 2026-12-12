@@ -1,0 +1,2 @@
+ansible_network_os: cisco.ios.ios
+show_config_cmd: show running-config

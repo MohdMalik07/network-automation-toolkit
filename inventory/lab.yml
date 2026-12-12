@@ -1,0 +1,38 @@
+# Fictional lab inventory. All addresses are RFC 5737 documentation ranges
+# (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) and all ASNs are private (RFC 6996).
+defaults:
+  port: 22
+  site: lab-dc1
+
+groups:
+  wan_edge:
+    role: wan-edge
+  datacenter:
+    role: dc-leaf
+  campus:
+    role: campus-aggregation
+    site: lab-campus1
+  firewall:
+    role: perimeter-firewall
+
+hosts:
+  edge-rtr-01:
+    host: 192.0.2.11
+    platform: cisco_xe
+    groups: [wan_edge]
+  edge-rtr-02:
+    host: 192.0.2.12
+    platform: cisco_xe
+    groups: [wan_edge]
+  dc-leaf-01:
+    host: 192.0.2.21
+    platform: cisco_nxos
+    groups: [datacenter]
+  campus-agg-01:
+    host: 192.0.2.31
+    platform: huawei
+    groups: [campus]
+  fw-perim-01:
+    host: 192.0.2.41
+    platform: fortinet
+    groups: [firewall]

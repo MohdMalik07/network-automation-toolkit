@@ -1,0 +1,30 @@
+---
+# Collect model / serial / version with the vendor facts modules and write one CSV.
+- name: Gather Cisco facts
+  hosts: ios:nxos
+  gather_facts: false
+  tasks:
+    - name: Gather IOS-XE facts
+      cisco.ios.ios_facts:
+        gather_subset: [hardware]
+      when: ansible_network_os == 'cisco.ios.ios'
+
+    - name: Gather NX-OS facts
+      cisco.nxos.nxos_facts:
+        gather_subset: [hardware]
+      when: ansible_network_os == 'cisco.nxos.nxos'
+
+- name: Write inventory CSV
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Render CSV
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../backups/inventory.csv"
+        mode: "0640"
+        content: |
+          device,model,serial,version
+          {% for h in groups['ios'] + groups['nxos'] %}
+          {% set v = hostvars[h] %}
+          {{ h }},{{ v.ansible_net_model | default('') }},{{ v.ansible_net_serialnum | default('') }},{{ v.ansible_net_version | default('') }}
+          {% endfor %}

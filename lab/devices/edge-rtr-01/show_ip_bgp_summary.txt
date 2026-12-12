@@ -1,0 +1,8 @@
+BGP router identifier 192.0.2.1, local AS number 65010
+BGP table version is 18842, main routing table version 18842
+1204 network entries using 298592 bytes of memory
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+192.0.2.130     4        65020   88120   88131    18842    0    0 6w2d           24
+198.51.100.1    4        64500  412233   90211    18842    0    0 6w2d          980
+203.0.113.1     4        64501  398112   90207    18842    0    0 6w2d          975

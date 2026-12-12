@@ -1,0 +1,91 @@
+!Software Version V200R022C00SPC500
+!Last configuration was updated at 2026-12-03 10:22:41+03:00 by netops
+#
+sysname campus-agg-01
+#
+info-center loghost 192.0.2.200
+info-center timestamp log date precision-time millisecond
+#
+undo telnet server enable
+undo telnet ipv6 server enable
+undo http server enable
+undo http secure-server enable
+#
+vlan batch 110 120 130
+#
+hwtacacs-server template LAB-HWTACACS
+ hwtacacs-server authentication 192.0.2.210
+ hwtacacs-server authorization 192.0.2.210
+ hwtacacs-server accounting 192.0.2.210
+ hwtacacs-server shared-key cipher %^%#LABONLYnotarealcipher%^%#
+#
+aaa
+ authentication-scheme LAB-AUTH
+  authentication-mode hwtacacs local
+ authorization-scheme LAB-AUTHZ
+  authorization-mode hwtacacs local
+ accounting-scheme LAB-ACCT
+  accounting-mode hwtacacs
+ recording-scheme LAB-REC
+  recording-mode hwtacacs LAB-HWTACACS
+ cmd recording-scheme LAB-REC
+ local-user breakglass password irreversible-cipher $1c$LABONLYnotarealhash$
+ local-user breakglass privilege level 15
+ local-user breakglass service-type ssh
+#
+acl number 2000
+ rule 5 permit source 192.0.2.192 0.0.0.63
+ rule 100 deny
+#
+interface Vlanif110
+ ip address 192.0.2.161 255.255.255.224
+#
+interface GigabitEthernet0/0/1
+ description TO-ACCESS-SW-01
+ port link-type trunk
+ port trunk allow-pass vlan 110 120 130
+#
+interface GigabitEthernet0/0/2
+ description TO-ACCESS-SW-02
+ port link-type trunk
+ port trunk allow-pass vlan 110 120 130
+#
+interface GigabitEthernet0/0/24
+ shutdown
+#
+interface XGigabitEthernet0/0/1
+ description UPLINK-TO-CORE
+ undo portswitch
+ ip address 203.0.113.17 255.255.255.252
+#
+interface LoopBack0
+ ip address 192.0.2.3 255.255.255.255
+#
+bgp 65030
+ router-id 192.0.2.3
+ peer 203.0.113.18 as-number 65040
+ peer 203.0.113.18 description CORE
+#
+snmp-agent
+snmp-agent sys-info version v3
+snmp-agent usm-user v3 lab-monitor authentication-mode sha cipher %^%#LABONLY1%^%#
+snmp-agent usm-user v3 lab-monitor privacy-mode aes128 cipher %^%#LABONLY2%^%#
+#
+ntp-service authentication enable
+ntp-service unicast-server 192.0.2.220 authentication-keyid 1
+#
+stelnet server enable
+ssh server-source -i LoopBack0
+#
+header login information "Authorized access only. Activity is logged."
+#
+user-interface con 0
+ authentication-mode aaa
+ idle-timeout 10 0
+user-interface vty 0 4
+ acl 2000 inbound
+ authentication-mode aaa
+ protocol inbound ssh
+ idle-timeout 30 0
+#
+return

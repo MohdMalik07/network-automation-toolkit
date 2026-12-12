@@ -1,0 +1,106 @@
+Building configuration...
+
+Current configuration : 4182 bytes
+!
+! Last configuration change at 09:14:22 AST Mon Dec 7 2026 by netops
+! NVRAM config last updated at 09:15:01 AST Mon Dec 7 2026 by netops
+!
+version 17.12
+service timestamps debug datetime msec localtime show-timezone
+service timestamps log datetime msec localtime show-timezone
+service password-encryption
+no service pad
+!
+hostname edge-rtr-01
+!
+logging buffered 64000 informational
+logging host 192.0.2.200
+logging source-interface Loopback0
+!
+aaa new-model
+aaa group server tacacs+ LAB-TACACS
+ server name TAC-1
+!
+aaa authentication login default group LAB-TACACS local
+aaa authorization exec default group LAB-TACACS local
+aaa accounting commands 15 default start-stop group LAB-TACACS
+!
+clock timezone AST 3 0
+!
+no ip http server
+no ip http secure-server
+ip domain name lab.example
+ip ssh version 2
+ip ssh time-out 60
+!
+username breakglass privilege 15 secret 9 $9$LABONLY.notarealhash.000000000000
+!
+interface Loopback0
+ description ROUTER-ID
+ ip address 192.0.2.1 255.255.255.255
+!
+interface GigabitEthernet0/0/0
+ description WAN-ISP-A
+ ip address 198.51.100.2 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/0/1
+ description WAN-ISP-B
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/0/2
+ description TO-DC-LEAF-01
+ ip address 192.0.2.129 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/0/3
+ description SPARE
+ no ip address
+ shutdown
+!
+router bgp 65010
+ bgp router-id 192.0.2.1
+ bgp log-neighbor-changes
+ neighbor 198.51.100.1 remote-as 64500
+ neighbor 198.51.100.1 description ISP-A
+ neighbor 203.0.113.1 remote-as 64501
+ neighbor 203.0.113.1 description ISP-B
+ neighbor 192.0.2.130 remote-as 65020
+ neighbor 192.0.2.130 description DC-LEAF-01
+!
+ip access-list standard MGMT-ONLY
+ 10 permit 192.0.2.192 0.0.0.63
+ 20 deny any log
+!
+snmp-server group LAB-RO v3 priv read LAB-VIEW
+snmp-server view LAB-VIEW iso included
+snmp-server user lab-monitor LAB-RO v3 auth sha NOTAREALKEY1 priv aes 128 NOTAREALKEY2
+!
+tacacs server TAC-1
+ address ipv4 192.0.2.210
+ key 7 0000LABONLY0000
+!
+banner login ^C
+Authorized access only. Activity is logged.
+^C
+!
+line con 0
+ exec-timeout 10 0
+line vty 0 4
+ access-class MGMT-ONLY in
+ exec-timeout 10 0
+ transport input ssh
+line vty 5 15
+ access-class MGMT-ONLY in
+ exec-timeout 10 0
+ transport input ssh
+!
+ntp authenticate
+ntp authentication-key 1 md5 0000LABONLY0000 7
+ntp trusted-key 1
+ntp clock-period 17179869
+ntp server 192.0.2.220 key 1
+ntp server 192.0.2.221 key 1
+!
+end
