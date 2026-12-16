@@ -1,0 +1,26 @@
+device,rule_id,title,severity,result,detail
+edge-rtr-01,XE-MGMT-01,VTY lines accept SSH only,critical,PASS,
+edge-rtr-01,XE-MGMT-02,VTY lines restricted by a management ACL,high,FAIL,[line vty 0 4] missing: /^\s+access-class \S+ in/
+edge-rtr-01,XE-MGMT-03,Idle session timeout is 15 minutes or less,medium,FAIL,[line con 0] value 0 disables the limit (max 15)
+edge-rtr-01,XE-MGMT-04,HTTP/HTTPS management server disabled,high,FAIL,found: 'ip http server'
+edge-rtr-01,XE-AAA-01,Central AAA with TACACS+ and command accounting,high,FAIL,missing: /^aaa authentication login default group \S+/; missing: /^aaa accounting commands 15 default start-stop group \S+/
+edge-rtr-01,XE-SNMP-01,No SNMPv1/v2c communities,critical,PASS,
+edge-rtr-01,XE-LOG-01,Remote syslog configured,medium,PASS,
+edge-rtr-01,XE-NTP-01,Authenticated NTP,medium,FAIL,missing: /^ntp authenticate/; missing: /^ntp server \S+ key \d+/
+edge-rtr-01,XE-SVC-01,Password encryption service enabled,low,PASS,
+edge-rtr-01,XE-BAN-01,Login banner present,low,PASS,
+edge-rtr-02,XE-MGMT-01,VTY lines accept SSH only,critical,FAIL,[line vty 0 4] missing: /^\s+transport input ssh$/
+edge-rtr-02,XE-MGMT-02,VTY lines restricted by a management ACL,high,FAIL,[line vty 0 4] missing: /^\s+access-class \S+ in/
+edge-rtr-02,XE-MGMT-03,Idle session timeout is 15 minutes or less,medium,FAIL,[line con 0] value 0 disables the limit (max 15)
+edge-rtr-02,XE-MGMT-04,HTTP/HTTPS management server disabled,high,FAIL,found: 'ip http server'; found: 'ip http secure-server'
+edge-rtr-02,XE-AAA-01,Central AAA with TACACS+ and command accounting,high,FAIL,missing: /^aaa authentication login default group \S+/; missing: /^aaa accounting commands 15 default start-stop group \S+/
+edge-rtr-02,XE-SNMP-01,No SNMPv1/v2c communities,critical,FAIL,found: 'snmp-server community <removed> RO'
+edge-rtr-02,XE-LOG-01,Remote syslog configured,medium,FAIL,missing: /^logging host \S+/
+edge-rtr-02,XE-NTP-01,Authenticated NTP,medium,FAIL,missing: /^ntp authenticate/; missing: /^ntp server \S+ key \d+/
+edge-rtr-02,XE-SVC-01,Password encryption service enabled,low,FAIL,missing: /^service password-encryption/
+edge-rtr-02,XE-BAN-01,Login banner present,low,FAIL,missing: /^banner (login|motd) /
+dc-leaf-01,NX-MGMT-01,Telnet feature disabled,critical,PASS,
+dc-leaf-01,NX-MGMT-02,VTY restricted by ACL with idle timeout,high,FAIL,[line vty] missing: /^\s+access-class \S+ in/
+dc-leaf-01,NX-AAA-01,TACACS+ authentication and accounting,high,FAIL,missing: /^feature tacacs\+/; missing: /^aaa authentication login default group \S+/; missing: /^aaa accounting default group \S+/
+dc-leaf-01,NX-LOG-01,Remote syslog and authenticated NTP,medium,FAIL,missing: /^ntp authenticate/; missing: /^ntp server \S+ .*key \d+/
+dc-leaf-01,NX-SNMP-01,No SNMPv1/v2c communities,critical,PASS,

@@ -63,7 +63,9 @@ def cmd_audit(args: argparse.Namespace) -> int:
     rules = load_rules(args.rules)
 
     def task(device, conn):
-        return evaluate(device.name, device.platform, collect_config(device, conn, mask_secrets=False), rules)
+        # Rules match on structure, never on secret values, so audit the masked config:
+        # evidence lines are copied into reports and must not carry community strings or keys.
+        return evaluate(device.name, device.platform, collect_config(device, conn, mask_secrets=True), rules)
 
     results = run(_devices(args), task, args.lab, args.lab_overlay, args.workers)
     paths = write_compliance(args.output, results)

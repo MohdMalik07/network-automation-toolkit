@@ -6,7 +6,7 @@ build/
 dist/
 .pytest_cache/
 .ruff_cache/
-# real outputs stay local; only docs/sample-output is published
+# live run outputs stay local; only sanitized, reviewed copies go to docs/ and lab/real/
 /backups/
 /reports/
 /snapshots/

@@ -11,10 +11,10 @@ edge-rtr-01,XE-SVC-01,Password encryption service enabled,low,PASS,
 edge-rtr-01,XE-BAN-01,Login banner present,low,PASS,
 edge-rtr-02,XE-MGMT-01,VTY lines accept SSH only,critical,FAIL,[line vty 0 4] missing: /^\s+transport input ssh$/; [line vty 5 15] missing: /^\s+transport input ssh$/
 edge-rtr-02,XE-MGMT-02,VTY lines restricted by a management ACL,high,FAIL,[line vty 0 4] missing: /^\s+access-class \S+ in/; [line vty 5 15] missing: /^\s+access-class \S+ in/
-edge-rtr-02,XE-MGMT-03,Idle session timeout is 15 minutes or less,medium,FAIL,[line con 0] missing: /^\s+exec-timeout (\d+)/; [line vty 0 4] value 60 > max 15; [line vty 5 15] missing: /^\s+exec-timeout (\d+)/
+edge-rtr-02,XE-MGMT-03,Idle session timeout is 15 minutes or less,medium,FAIL,[line vty 0 4] value 60 > max 15
 edge-rtr-02,XE-MGMT-04,HTTP/HTTPS management server disabled,high,FAIL,found: 'ip http server'; found: 'ip http secure-server'
 edge-rtr-02,XE-AAA-01,Central AAA with TACACS+ and command accounting,high,FAIL,missing: /^aaa authentication login default group \S+/; missing: /^aaa accounting commands 15 default start-stop group \S+/
-edge-rtr-02,XE-SNMP-01,No SNMPv1/v2c communities,critical,FAIL,found: 'snmp-server community public RO'; found: 'snmp-server community lab-private RW'
+edge-rtr-02,XE-SNMP-01,No SNMPv1/v2c communities,critical,FAIL,found: 'snmp-server community <removed> RO'; found: 'snmp-server community <removed> RW'
 edge-rtr-02,XE-LOG-01,Remote syslog configured,medium,FAIL,missing: /^logging host \S+/
 edge-rtr-02,XE-NTP-01,Authenticated NTP,medium,FAIL,missing: /^ntp authenticate/; missing: /^ntp server \S+ key \d+/
 edge-rtr-02,XE-SVC-01,Password encryption service enabled,low,FAIL,missing: /^service password-encryption/

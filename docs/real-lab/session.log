@@ -1,0 +1,46 @@
+$ netauto backup -i inventory/cml.yml -o backups --run-id 2026-12-17_0900
+3/3 devices OK
+backups/2026-12-17_0900/DRIFT.md
+exit=0
+## manual unauthorized change on edge-rtr-01: ip http server
+$ netauto backup -i inventory/cml.yml -o backups --run-id 2026-12-17_0930
+3/3 devices OK
+backups/2026-12-17_0930/DRIFT.md
+exit=0
+$ netauto audit -i inventory/cml.yml -r rules/baseline.yml -o reports/compliance
+3/3 devices OK
+reports/compliance/compliance.md
+exit=0
+$ netauto audit -i inventory/cml.yml -r rules/baseline.yml -o reports/compliance-gate --fail-on critical
+3/3 devices OK
+2 failed checks at or above 'critical'
+reports/compliance-gate/compliance.md
+exit=1
+$ netauto inventory -i inventory/cml.yml -s rules/software_standards.yml -o reports/inventory
+3/3 devices OK
+reports/inventory/inventory.md
+exit=0
+$ netauto snapshot -i inventory/cml.yml -t pre -o snapshots
+3/3 devices OK
+snapshots/pre
+exit=0
+## planned change on edge-rtr-01: Loopback20 203.0.113.49/32 announced in BGP + neighbor descriptions
+$ netauto snapshot -i inventory/cml.yml -t post -o snapshots
+3/3 devices OK
+snapshots/post
+exit=0
+$ netauto diff snapshots/pre snapshots/post --expect edge-rtr-01:Loopback20 --expect edge-rtr-02:198.51.100.1 --expect dc-leaf-01:198.51.100.5 -o reports/change-planned
+reports/change-planned/validation.md
+exit=0
+## unplanned change on edge-rtr-01: neighbor 198.51.100.6 shutdown
+$ netauto snapshot -i inventory/cml.yml -t post-unplanned -o snapshots
+3/3 devices OK
+snapshots/post-unplanned
+exit=0
+$ netauto diff snapshots/post snapshots/post-unplanned -o reports/change-unplanned
+reports/change-unplanned/validation.md
+exit=1
+$ netauto inventory -i inventory/cml.yml -s docs/real-lab/software_standards.yml -o reports/inventory
+3/3 devices OK
+reports/inventory/inventory.md
+exit=0

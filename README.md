@@ -14,9 +14,10 @@ A Python + Ansible toolkit for the four jobs that every network operations team 
 | "Did the change break anything?" | `netauto snapshot` + `netauto diff` | Pre/post report that separates planned changes from regressions |
 
 It works across **Cisco IOS-XE, Cisco NX-OS, Huawei VRP and Fortinet FortiOS**, and ships with an
-**offline lab** so every command can be tried in a minute, without any device.
+**offline lab** so every command can be tried in a minute, without any device. The Cisco side has been
+[validated against real IOS-XE and NX-OS in Cisco CML](#validated-on-real-ios-xe-and-nx-os-in-cisco-cml).
 
-> All lab data is fictional. Addresses are RFC 5737 documentation ranges (192.0.2.0/24, 198.51.100.0/24,
+> All offline lab data is fictional. Addresses are RFC 5737 documentation ranges (192.0.2.0/24, 198.51.100.0/24,
 > 203.0.113.0/24), AS numbers are private (RFC 6996), serial numbers contain `LAB`, and every secret is a placeholder.
 
 ---
@@ -68,6 +69,31 @@ The planned BGP shutdown is reported but not counted as a failure. The unplanned
 before the change is closed. `diff` exits with code 1 so it can gate a pipeline. The backup run shows
 exactly which config lines the change added ([drift report](docs/sample-output/backup/DRIFT.md)).
 
+## Validated on real IOS-XE and NX-OS in Cisco CML
+
+Every command was run live over SSH against a Cisco Modeling Labs 2.11 topology:
+
+| Device | Platform | Software |
+|---|---|---|
+| edge-rtr-01 | Catalyst 8000v | IOS-XE 26.02.01 |
+| edge-rtr-02 | IOL-XE | IOS-XE 26.02.1 |
+| dc-leaf-01 | Nexus 9000v (9300v) | NX-OS 10.6(4)M |
+
+The devices run eBGP between private ASNs and have one management interface each, on a NAT-only CML
+network. Results:
+
+- `backup` twice with no false drift. A hand-made `ip http server` then showed up as a 1-line diff.
+- `audit` caught that change (XE-MGMT-04). `--fail-on critical` returned 1.
+- A planned change validated with `--expect` returned **PASS**.
+- An unplanned `neighbor ... shutdown` returned **FAIL** with 4 regressions: both ends of the session,
+  and a third router that silently lost half its prefixes.
+
+Real output exposed **6 bugs** that the hand-written lab could not show, all now fixed with regression
+tests. Two examples: IOL-XE inventory came back without a model or version, and the audit report
+copied an SNMP community string into its evidence. The full write-up, reports, transcript and CML
+topology are in [`docs/real-lab/`](docs/real-lab). Sanitized raw output is in [`lab/real/`](lab/real),
+so all of it replays offline and in CI.
+
 ## Sample outputs
 
 All generated from the lab and committed under [`docs/sample-output/`](docs/sample-output):
@@ -112,7 +138,11 @@ These come from running production networks, where a tool that can hurt the netw
 - **One device never stops the run.** Devices run in parallel (`--workers`, default 10). An unreachable
   device is listed in the report, and the exit code is 2 so a scheduler can alert on it.
 - **Rules are data, not code.** The baseline is a YAML file with `require`, `forbid`, numeric `threshold`
-  and section scoping (`parent: '^line vty'`). The security team can review and extend it without reading Python.
+  and section scoping (`parent: '^line vty'`). A threshold can declare the platform `default` for lines the
+  device hides (IOS never shows `exec-timeout 10 0`), and `zero_disables` for values where 0 means "never".
+  The security team can review and extend the rules without reading Python.
+- **Reports never carry secrets.** Audits run on the masked config, so evidence quoted in a report shows
+  `snmp-server community <removed> RO`, never the community string.
 - **Reports for three audiences.** Markdown for tickets and change records, CSV for managers and Excel,
   JSON for other tools.
 - **Exit codes for CI.** `audit --fail-on high` and `diff` return 1 when something needs attention.
@@ -162,12 +192,15 @@ and a test.
 ```
 netauto/            Python package (CLI, connections, parsers, compliance, backup, validation, reports)
 rules/              baseline.yml (golden config rules), software_standards.yml (approved versions)
-inventory/          lab.yml, the example inventory
+inventory/          lab.yml (offline example), cml.yml (the real CML lab)
 lab/devices/        captured command output per fictional device
 lab/scenarios/      post-change overlay used by the change-window demo
+lab/real/           sanitized output captured from real IOS-XE / IOL-XE / NX-OS in CML
 ansible/            playbooks, inventory and group_vars
-tests/              55 pytest tests: parsers, rules, masking, drift, validation, CLI end to end
-docs/sample-output/ reports generated from the lab
+tests/              77 pytest tests: parsers, rules, masking, drift, validation, CLI end to end,
+                    and regression tests built from real device output
+docs/sample-output/ reports generated from the offline lab
+docs/real-lab/      reports, transcript and topology from the real CML validation run
 ```
 
 ## Roadmap

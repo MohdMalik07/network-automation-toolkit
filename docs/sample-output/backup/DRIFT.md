@@ -15,7 +15,7 @@ Compared with previous run: **2026-12-12_2000**. 5 configs saved, **1 changed**.
 ```diff
 --- previous/edge-rtr-01.cfg
 +++ current/edge-rtr-01.cfg
-@@ -62,11 +62,13 @@
+@@ -61,11 +61,13 @@
   neighbor 198.51.100.1 description ISP-A
   neighbor 203.0.113.1 remote-as 64501
   neighbor 203.0.113.1 description ISP-B

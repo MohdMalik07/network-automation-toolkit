@@ -1,0 +1,28 @@
+# Live inventory for the Cisco CML validation lab (docs/real-lab/).
+# The lab's management interfaces sit on a CML NAT-only network that is not
+# bridged to any physical LAN; SSH reaches them through local port forwards
+# opened via the CML controller, so every host here is 127.0.0.1:<port>.
+# Credentials come from NETAUTO_USERNAME / NETAUTO_PASSWORD only.
+defaults:
+  host: 127.0.0.1
+  site: cml-lab
+
+groups:
+  wan_edge:
+    role: wan-edge
+  datacenter:
+    role: dc-leaf
+
+hosts:
+  edge-rtr-01:          # Catalyst 8000v
+    port: 2201
+    platform: cisco_xe
+    groups: [wan_edge]
+  edge-rtr-02:          # IOL-XE
+    port: 2202
+    platform: cisco_xe
+    groups: [wan_edge]
+  dc-leaf-01:           # Nexus 9000v
+    port: 2203
+    platform: cisco_nxos
+    groups: [datacenter]

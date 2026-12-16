@@ -30,7 +30,8 @@ rules:
     severity: medium
     platforms: [cisco_xe]
     parent: '^line (vty|con)'
-    threshold: {pattern: '^\s+exec-timeout (\d+)', max: 15}
+    # IOS hides 'exec-timeout 10 0' (the default); 'exec-timeout 0 0' means never.
+    threshold: {pattern: '^\s+exec-timeout (\d+)', max: 15, default: 10, zero_disables: true}
     why: Abandoned sessions stay logged in with full privileges.
     remediation: |
       line con 0
@@ -125,7 +126,7 @@ rules:
     platforms: [cisco_nxos]
     parent: '^line vty'
     require: ['^\s+access-class \S+ in']
-    threshold: {pattern: '^\s+exec-timeout (\d+)', max: 15}
+    threshold: {pattern: '^\s+exec-timeout (\d+)', max: 15, zero_disables: true}
     remediation: |
       line vty
         exec-timeout 10
@@ -177,7 +178,7 @@ rules:
     platforms: [huawei]
     parent: '^user-interface vty'
     require: ['^\s+protocol inbound ssh', '^\s+acl \d+ inbound', '^\s+authentication-mode aaa']
-    threshold: {pattern: '^\s+idle-timeout (\d+)', max: 15}
+    threshold: {pattern: '^\s+idle-timeout (\d+)', max: 15, zero_disables: true}
     remediation: |
       user-interface vty 0 4
        authentication-mode aaa

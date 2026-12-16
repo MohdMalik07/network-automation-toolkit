@@ -14,16 +14,43 @@ def _first(pattern: str, text: str, flags: int = re.M) -> str:
     return m.group(1).strip() if m else ""
 
 
+def _xe_canonical(version: str) -> str:
+    """IOSd banner '26.02.1' / '17.3.8a' -> '26.02.01' / '17.03.08a', the form IOS-XE uses elsewhere.
+
+    Without this, one release reads differently on IOL-XE and on a Catalyst 8000v and
+    the approved-version check flags a device that is in fact on standard.
+    """
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(\w*)", version)
+    if not m:
+        return version
+    major, minor, rebuild, suffix = m.groups()
+    return f"{major}.{int(minor):02d}.{int(rebuild):02d}{suffix}"
+
+
+def _nxos_uptime(text: str) -> str:
+    """'1 day(s), 2 hour(s), 7 minute(s), 33 second(s)' -> '1d 2h 7m' (seconds dropped)."""
+    parts = dict((unit, int(n)) for n, unit in re.findall(r"(\d+) (day|hour|minute)\(s\)", text))
+    if not parts:
+        return text
+    return f"{parts.get('day', 0)}d {parts.get('hour', 0)}h {parts.get('minute', 0)}m"
+
+
 # --------------------------------------------------------------------- facts
 def parse_facts(platform: str, outputs: dict[str, str]) -> dict[str, str]:
     """Return hostname, model, serial, version and uptime from facts commands."""
     if platform == "cisco_xe":
         t = outputs["show version"]
+        model = _first(r"^cisco (\S+) .*processor", t, re.M | re.I)
+        if not model and re.search(r"^Linux Unix \(\S+\) processor", t, re.M):
+            # IOL / IOL-XE (CML, Linux-hosted IOS) has no 'cisco <model>' line.
+            model = "IOL-XE" if "[IOSXE]" in t else "IOL"
         return {
             "hostname": _first(r"^(\S+) uptime is", t),
-            "model": _first(r"^cisco (\S+) .*processor", t, re.M | re.I),
+            "model": model,
             "serial": _first(r"^Processor board ID (\S+)", t),
-            "version": _first(r"Cisco IOS XE Software, Version (\S+)", t),
+            # Physical/virtual IOS-XE prints a dedicated line; IOL-XE only has the IOSd banner.
+            "version": _first(r"Cisco IOS XE Software, Version (\S+)", t)
+            or _xe_canonical(_first(r"^Cisco IOS Software \[\w+\], .*?, Version ([^,\s]+)", t)),
             "uptime": _first(r"uptime is (.+)$", t),
         }
     if platform == "cisco_nxos":
@@ -33,7 +60,7 @@ def parse_facts(platform: str, outputs: dict[str, str]) -> dict[str, str]:
             "model": _first(r"cisco Nexus9000 (\S+) Chassis", t),
             "serial": _first(r"Processor Board ID (\S+)", t),
             "version": _first(r"NXOS: version (\S+)", t),
-            "uptime": _first(r"Kernel uptime is (.+)$", t),
+            "uptime": _nxos_uptime(_first(r"Kernel uptime is (.+)$", t)),
         }
     if platform == "huawei":
         t = outputs["display version"]

@@ -1,0 +1,24 @@
+{
+  "bgp": {
+    "198.51.100.5": {
+      "asn": 65001,
+      "prefixes": 6,
+      "state": "Established"
+    },
+    "198.51.100.9": {
+      "asn": 65002,
+      "prefixes": 6,
+      "state": "Established"
+    }
+  },
+  "device": "dc-leaf-01",
+  "interfaces": {
+    "Eth1/1": "up",
+    "Eth1/2": "up",
+    "Lo0": "up",
+    "Lo10": "up",
+    "Lo11": "up",
+    "Lo12": "up"
+  },
+  "platform": "cisco_nxos"
+}

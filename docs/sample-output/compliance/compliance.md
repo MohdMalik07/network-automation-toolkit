@@ -28,7 +28,7 @@ line vty 0 15
 ### edge-rtr-02 - XE-SNMP-01 No SNMPv1/v2c communities (critical)
 
 - **Why it matters:** Community strings are clear text; an RW community allows config changes.
-- **Evidence:** found: 'snmp-server community public RO'; found: 'snmp-server community lab-private RW'
+- **Evidence:** found: 'snmp-server community <removed> RO'; found: 'snmp-server community <removed> RW'
 - **Fix:**
 
 ```
@@ -101,7 +101,7 @@ aaa accounting commands 15 default start-stop group LAB-TACACS
 ### edge-rtr-02 - XE-MGMT-03 Idle session timeout is 15 minutes or less (medium)
 
 - **Why it matters:** Abandoned sessions stay logged in with full privileges.
-- **Evidence:** [line con 0] missing: /^\s+exec-timeout (\d+)/; [line vty 0 4] value 60 > max 15; [line vty 5 15] missing: /^\s+exec-timeout (\d+)/
+- **Evidence:** [line vty 0 4] value 60 > max 15
 - **Fix:**
 
 ```

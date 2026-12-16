@@ -1,0 +1,8 @@
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet1       192.0.2.101  YES DHCP   up                    up      
+GigabitEthernet2       198.51.100.1    YES TFTP   up                    up      
+GigabitEthernet3       198.51.100.5    YES TFTP   up                    up      
+Loopback0              192.0.2.1       YES TFTP   up                    up      
+Loopback10             203.0.113.1     YES TFTP   up                    up      
+Loopback11             203.0.113.17    YES TFTP   up                    up      
+Loopback20             203.0.113.49    YES manual up                    up      

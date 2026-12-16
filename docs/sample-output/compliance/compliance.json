@@ -85,7 +85,7 @@
           "rule": "XE-MGMT-03",
           "severity": "medium",
           "passed": false,
-          "detail": "[line con 0] missing: /^\\s+exec-timeout (\\d+)/; [line vty 0 4] value 60 > max 15; [line vty 5 15] missing: /^\\s+exec-timeout (\\d+)/"
+          "detail": "[line vty 0 4] value 60 > max 15"
         },
         {
           "rule": "XE-MGMT-04",
@@ -103,7 +103,7 @@
           "rule": "XE-SNMP-01",
           "severity": "critical",
           "passed": false,
-          "detail": "found: 'snmp-server community public RO'; found: 'snmp-server community lab-private RW'"
+          "detail": "found: 'snmp-server community <removed> RO'; found: 'snmp-server community <removed> RW'"
         },
         {
           "rule": "XE-LOG-01",

@@ -4,7 +4,11 @@ Rule kinds (any combination per rule):
 
 * ``require`` - every regex must match at least one line in scope
 * ``forbid``  - no line in scope may match any regex
-* ``threshold`` - a captured number must stay within ``max`` / ``min``
+* ``threshold`` - a captured number must stay within ``max`` / ``min``.
+  ``default`` is the value the platform uses when it hides the line (IOS
+  omits ``exec-timeout 10 0`` because 10 minutes is the default), and
+  ``zero_disables: true`` treats ``0`` as "no limit" (``exec-timeout 0 0``
+  never logs an idle session out), so it fails a ``max``.
 
 ``parent`` scopes a rule to config sections (e.g. every ``line vty`` block);
 without it the rule looks at the whole config.
@@ -106,9 +110,14 @@ def _check_scope(rule: Rule, lines: list[str]) -> list[str]:
     if rule.threshold:
         rx = re.compile(rule.threshold["pattern"])
         values = [int(m.group(1)) for ln in lines if (m := rx.search(ln))]
+        if not values and "default" in rule.threshold:
+            values = [int(rule.threshold["default"])]
         if not values and rule.threshold.get("required", True):
             problems.append(f"missing: /{rule.threshold['pattern']}/")
         for v in values:
+            if v == 0 and rule.threshold.get("zero_disables") and "max" in rule.threshold:
+                problems.append(f"value 0 disables the limit (max {rule.threshold['max']})")
+                continue
             if "max" in rule.threshold and v > rule.threshold["max"]:
                 problems.append(f"value {v} > max {rule.threshold['max']}")
             if "min" in rule.threshold and v < rule.threshold["min"]:

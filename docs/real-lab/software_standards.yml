@@ -1,0 +1,4 @@
+# Approved software for the CML validation lab (the images CML 2.11 ships).
+approved:
+  cisco_xe: ["26.02.01"]
+  cisco_nxos: ["10.6(4)"]

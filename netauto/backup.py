@@ -24,6 +24,9 @@ def normalize(config: str, platform: Platform, mask_secrets: bool = True) -> str
         out.append(line)
     while out and not out[-1]:
         out.pop()
+    # NX-OS starts with a blank line and the (dropped) '!Command'/'!Time' header.
+    while out and not out[0]:
+        out.pop(0)
     return "\n".join(out) + "\n"
 
 

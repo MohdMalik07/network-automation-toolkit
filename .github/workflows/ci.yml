@@ -24,6 +24,10 @@ jobs:
         run: |
           netauto audit -i inventory/lab.yml --lab lab/devices -o /tmp/reports
           netauto inventory -i inventory/lab.yml --lab lab/devices -s rules/software_standards.yml -o /tmp/reports
+      - name: Replay outputs captured from real IOS-XE / NX-OS (Cisco CML)
+        run: |
+          netauto audit -i inventory/cml.yml --lab lab/real/devices -o /tmp/real
+          netauto inventory -i inventory/cml.yml --lab lab/real/devices -s docs/real-lab/software_standards.yml -o /tmp/real
 
   ansible:
     runs-on: ubuntu-latest
